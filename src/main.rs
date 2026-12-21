@@ -24,6 +24,7 @@ enum PanelKind { // editor may behave weirdly because its in the central panel a
     Directory,
     Bottom,
     Editor,
+    Loaded
 
 }
 
@@ -56,7 +57,11 @@ struct UserConfig { // users custom configs in the json
     folder_colours: HashMap<String, String>,
     file_colours: HashMap<String, String>,
     directory_backgrounds: bool,
-    directory_background_colour: String
+    directory_background_colour: String,
+    loaded_resizable: bool,
+    dir_view_resizable: bool,
+    terminal_resizable: bool,
+    max_loaded_size: f32
 
 }
 
@@ -64,6 +69,10 @@ impl Default for UserConfig { // give user config a default option to save my fi
     
     fn default() -> Self {
         Self {
+            max_loaded_size: 500.0,
+            dir_view_resizable: true,
+            terminal_resizable: true,
+            loaded_resizable: true,
             directory_background_colour: "#2A3344".into(),
             directory_backgrounds: true,
             open_folders: Vec::from(["src".into()]),
@@ -76,6 +85,7 @@ impl Default for UserConfig { // give user config a default option to save my fi
             component_render_order: Vec::from([
                 PanelKind::MenuBar,
                 PanelKind::Bottom,
+                PanelKind::Loaded,
                 PanelKind::Directory,
                 PanelKind::Editor // editor should be last otherwise components get hidden
             ]),
@@ -158,9 +168,70 @@ impl eframe::App for AppInfo {
 
             match p { // depending on the name do the thingy (this monstrosity checks which component is next and runs its render code)
                 
+                PanelKind::Loaded => {
+
+                    egui::Panel::top("loaded_files")
+                        .resizable(self.config.loaded_resizable)
+                        .show(ui, |ui| {
+
+                            ui.set_min_height(ui.available_height());
+
+                            let button_width_divided = ui.available_width() / self.loaded_files.keys().count() as f32; // how long should all of the buttons be
+                            let name_width = button_width_divided / 3.0 * 2.0;
+                            let close_width = button_width_divided / 3.0;
+                            ui.scope(|ui| {
+
+                                ui.spacing_mut().item_spacing.x = 0.0;
+
+                                ui.horizontal(|ui| {
+
+
+                                    for path in self.loaded_files.keys() {
+
+                                        let name = path.file_name()
+                                            .map(|name| name.to_string_lossy().to_string())
+                                            .unwrap();
+
+
+                                        egui::Frame::new()
+                                            .inner_margin(egui::Margin::ZERO)
+                                            .corner_radius(egui::CornerRadius::ZERO)
+                                            .stroke(egui::Stroke::new(
+                                                1.0, 
+                                                egui::Color32::from_rgb(20, 20, 20)
+                                            )).show(ui, |ui| {
+
+                                                ui.spacing_mut().item_spacing.x = 0.0;
+
+                                                ui.horizontal(|ui| {
+
+                                                    ui.add_sized( // name (aka open the file)
+                                                        egui::vec2(name_width, ui.spacing().interact_size.y),
+                                                        egui::Button::new(&name)
+                                                            .corner_radius(egui::CornerRadius::ZERO)
+                                                    );
+
+                                                    ui.add_sized(
+                                                        egui::vec2(close_width, ui.spacing().interact_size.y), 
+                                                        egui::Button::new("X")
+                                                            .corner_radius(egui::CornerRadius::ZERO)
+                                                    );
+
+                                                });
+
+                                            });
+                                    }
+                                });
+
+                            });
+
+                        });
+
+                },
+
                 PanelKind::Bottom => {
                     egui::Panel::bottom("bottom_panel")
-                        .resizable(true)
+                        .resizable(self.config.terminal_resizable)
                         .show(ui, |ui| {
 
                             ui.vertical(|ui| {
@@ -242,14 +313,24 @@ impl eframe::App for AppInfo {
 
                 PanelKind::Directory => {
                     egui::Panel::left("directory_view") // directory view code
-                        .resizable(true)
+                        .frame(
+                            egui::Frame::side_top_panel(ui.style())
+                                .inner_margin(egui::Margin::ZERO)
+                        )
+                        .resizable(self.config.dir_view_resizable)
                         .show(ui, |ui| {
 
                             ui.vertical(|ui| {
 
-                                ui.heading(
-                                    "Directory View"
-                                );
+                                egui::Frame::new()
+                                    .inner_margin(egui::Margin::symmetric(8, 0))
+                                    .show(ui, |ui| {
+
+                                        ui.heading(
+                                            "Directory View"
+                                        )
+
+                                    });
 
                                 ui.separator();
 
@@ -269,18 +350,37 @@ impl eframe::App for AppInfo {
                                                     .unwrap_or(ui.visuals().text_color())
                                                 );
                                             
-                                            ui.visuals_mut().widgets.inactive.weak_bg_fill =
-                                                hex_to_colour(&self.config.directory_background_colour)
-                                                    .unwrap_or(ui.visuals().widgets.inactive.weak_bg_fill);
+                                            
+                                            ui.scope(|ui| {
 
-                                            egui::CollapsingHeader::new(
-                                                egui::RichText::new(
-                                                    &name
-                                                ).color(colour)
-                                            ).show_background(self.config.directory_backgrounds)
-                                            .default_open(true)
-                                            .show(ui, |ui| {
-                                                render_directory(ui, &root, self);
+                                                let radius = egui::CornerRadius::same(0);
+                                                let visuals = ui.visuals_mut();
+
+                                                visuals.widgets.inactive.weak_bg_fill =
+                                                    hex_to_colour(&self.config.directory_background_colour)
+                                                        .unwrap_or(visuals.widgets.inactive.weak_bg_fill);
+                                                
+                                                visuals.collapsing_header_frame = true;
+                                                
+                                                visuals.widgets.hovered.weak_bg_fill =
+                                                    hex_to_colour(&self.config.directory_background_colour)
+                                                        .unwrap_or(visuals.widgets.inactive.weak_bg_fill);
+
+                                                visuals.widgets.inactive.corner_radius = radius;
+                                                visuals.widgets.hovered.corner_radius = radius;
+                                                visuals.widgets.active.corner_radius = radius;
+                                                visuals.widgets.open.corner_radius = radius;
+
+                                                egui::CollapsingHeader::new(
+                                                    egui::RichText::new(
+                                                        &name
+                                                    ).color(colour)
+                                                ).show_background(self.config.directory_backgrounds)
+                                                .default_open(true)
+                                                .show(ui, |ui| {
+                                                    render_directory(ui, &root, self);
+                                                })
+
                                             })
 
                                         });
@@ -317,18 +417,21 @@ impl eframe::App for AppInfo {
 
                             // still needs the custom font size stuff
 
-                            ui.add_sized(
-                                ui.available_size(),
-                                egui::TextEdit::multiline(
-                                    &mut self.editor_text
-                                ).text_color(hex_to_colour(&self.config.text_colour)
-                                    .unwrap_or(ui.visuals().text_color())
-                                )
-                                .background_color(hex_to_colour(&self.config.editor_bg)
-                                    .unwrap_or(ui.visuals().text_edit_bg_color())
-                                )
-                                .code_editor()
-                            );
+                            egui::ScrollArea::both() // so you can scroll in the text edit
+                                .show(ui, |ui| {
+                                    ui.add_sized(
+                                        ui.available_size(),
+                                        egui::TextEdit::multiline(
+                                            &mut self.editor_text
+                                        ).text_color(hex_to_colour(&self.config.text_colour)
+                                            .unwrap_or(ui.visuals().text_color())
+                                        )
+                                        .background_color(hex_to_colour(&self.config.editor_bg)
+                                            .unwrap_or(ui.visuals().text_edit_bg_color())
+                                        )
+                                        .code_editor()
+                                    );
+                                });
 
                         });
 

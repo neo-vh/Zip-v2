@@ -27,8 +27,8 @@ pub fn valid_order(order: &[PanelKind]) -> bool { // to ensure the custom render
             <HashSet<_>>()
             .len();
 
-    order.len() == 4
-        && unique_count == 4 
+    order.len() == 5
+        && unique_count == 5
         // && order.last() == Some(&PanelKind::Editor) this can be used to ensure no panel gets shoved behind the central panel
 }
 
@@ -173,6 +173,10 @@ pub fn render_directory(
                         hex_to_colour(&app.config.directory_background_colour)
                             .unwrap_or(ui.visuals().widgets.inactive.weak_bg_fill);
 
+
+                    let width = ui.available_width();
+                    ui.set_min_width(width); // make em fill the whole thingy
+
                     egui::CollapsingHeader::new(
                         egui::RichText::new(
                             &name
@@ -258,6 +262,14 @@ pub fn render_directory(
                     .unwrap_or(hex_to_colour(&app.config.text_colour)
                         .unwrap_or(ui.visuals().text_color())
                     );
+
+                ui.visuals_mut().widgets.inactive.weak_bg_fill =
+                        hex_to_colour(&app.config.directory_background_colour)
+                            .unwrap_or(ui.visuals().widgets.inactive.weak_bg_fill);
+
+
+                let width = ui.available_width();
+                ui.set_min_width(width); // make em fill the whole thingy
 
                 // make the header
 

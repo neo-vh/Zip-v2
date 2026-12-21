@@ -1,0 +1,12 @@
+Things I still have to do
+
+    make the selectable labels for dir view have better backgroud
+    add customisation to the dir view collapsing headers
+
+    make loaded files thingy look good
+
+    make the text edit scrollable
+
+    add some syntax highlighting
+
+    
