@@ -58,8 +58,8 @@ These are the currently available fields they do the following
 - terminal_bg
 	- the background of the text edits in ther terminal area this applies to warnings terminal and output
 
--default_open_tab
-	-which tab is open by default in the terminal
+- default_open_tab
+	- which tab is open by default in the terminal
 
 - component_render_order
 	- the order in which the panels render this changes how some of the are spaced for example
