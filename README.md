@@ -4,17 +4,17 @@ a rewritten improved version of zip the code editor
 
 ## Important Shortcuts
 
--Ctrl + Shift + R
-	-refresh your config file so the modified visuals and folder structure appear
+- Ctrl + Shift + R
+	- refresh your config file so the modified visuals and folder structure appear
 
--Ctrl + D
-	-Open or close the directory view
+- Ctrl + D
+	- Open or close the directory view
 
--Ctrl + T
-	-Open or close the terminal
+- Ctrl + T
+	- Open or close the terminal
 
--Ctrl + S
-	-Save the currently open file
+- Ctrl + S
+	- Save the currently open file
 
 ***
 
