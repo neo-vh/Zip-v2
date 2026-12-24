@@ -1,15 +1,8 @@
 {
-  "open_folders": ["src"],
-  "theme": "dark",
-  "text_colour": "#D8DEE9",
-  "panel_colour": "#202636",
-  "editor_bg": "#181C26",
-  "terminal_bg": "#181C26",
-  "default_open_tab": "terminal",
-  "component_render_order": ["menu_bar", "bottom" ,"directory", "loaded","editor"],
-  "ignored_folders": [],
-  "folder_colours": {},
-  "file_colours": {},
-  "directory_backgrounds": true,
-  "directory_background_colour": "#2A3344"
+
+    "theme_config" : {
+        "theme": "dark",
+        "panel_colour": "#000000"
+    }
+
 }
